@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.frostclient.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "FrostCameraMixin",
+    "FrostMouseMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
