@@ -149,7 +149,7 @@ public final class FrostClient implements ClientModInitializer {
             int armorX = width - 100;
             int armorY = height - 26;
             for (int i = 3; i >= 0; i--) {
-                ItemStack armor = client.player.getInventory().getArmor(i);
+                ItemStack armor = client.player.getInventory().armor.get(i);
                 if (!armor.isEmpty()) graphics.renderItem(armor, armorX + (3 - i) * 20, armorY);
             }
         }
