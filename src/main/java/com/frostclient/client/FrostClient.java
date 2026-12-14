@@ -8,21 +8,25 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public final class FrostClient implements ClientModInitializer {
     private static final String MOD_ID = "frostclient";
+    private static final boolean[] MODULES = {true, true, true, true, true, true, true};
     static boolean hudEnabled = true;
     static boolean sprintEnabled = false;
     static boolean zoomEnabled = false;
     static int hudX = 8;
     static int hudY = 8;
-    private static KeyMapping.Category CATEGORY;
     private static KeyMapping toggleHud;
     private static KeyMapping toggleSprint;
     private static KeyMapping toggleZoom;
     private static KeyMapping editHud;
+    private static KeyMapping openModules;
     private static long lastLeftClick;
     private static long lastRightClick;
     private static int leftCps;
@@ -32,17 +36,19 @@ public final class FrostClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "general"));
-        toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.toggle_hud", GLFW.GLFW_KEY_H, CATEGORY));
-        toggleSprint = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.toggle_sprint", GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
-        toggleZoom = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.zoom", GLFW.GLFW_KEY_C, CATEGORY));
-        editHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.edit_hud", GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
+        KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "general"));
+        toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.toggle_hud", GLFW.GLFW_KEY_H, category));
+        toggleSprint = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.toggle_sprint", GLFW.GLFW_KEY_UNKNOWN, category));
+        toggleZoom = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.zoom", GLFW.GLFW_KEY_C, category));
+        editHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.edit_hud", GLFW.GLFW_KEY_UNKNOWN, category));
+        openModules = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.modules", GLFW.GLFW_KEY_RIGHT_SHIFT, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleHud.consumeClick()) hudEnabled = !hudEnabled;
             while (toggleSprint.consumeClick()) sprintEnabled = !sprintEnabled;
             while (toggleZoom.consumeClick()) zoomEnabled = !zoomEnabled;
             while (editHud.consumeClick()) client.setScreen(new FrostHudScreen());
+            while (openModules.consumeClick()) client.setScreen(new FrostModulesScreen());
             if (client.player != null && sprintEnabled && client.player.forwardSpeed > 0.0F) {
                 client.player.setSprinting(true);
             }
@@ -56,12 +62,19 @@ public final class FrostClient implements ClientModInitializer {
                 (graphics, tickCounter) -> renderHud(graphics));
     }
 
+    static boolean isModuleEnabled(int index) {
+        return index >= 0 && index < MODULES.length && MODULES[index];
+    }
+
+    static void toggleModule(int index) {
+        if (index >= 0 && index < MODULES.length) MODULES[index] = !MODULES[index];
+    }
+
     static void drawHud(GuiGraphics graphics, boolean preview) {
         Minecraft client = Minecraft.getInstance();
         int width = client.getWindow().getGuiScaledWidth();
         int height = client.getWindow().getGuiScaledHeight();
 
-        // Center module panel: deliberately text-only, with no client logo.
         int panelW = 164;
         int panelH = 92;
         int panelX = (width - panelW) / 2;
@@ -72,7 +85,6 @@ public final class FrostClient implements ClientModInitializer {
         drawButton(graphics, panelX + 39, panelY + 52, 86, 22, "MODS");
         drawButton(graphics, panelX + 130, panelY + 52, 24, 22, "C");
 
-        // Compact right-side player panel.
         int rightW = 104;
         int rightX = width - rightW - 4;
         int rightY = height / 2 - 28;
@@ -84,23 +96,81 @@ public final class FrostClient implements ClientModInitializer {
         graphics.drawString(client.font, preview ? "HUD PREVIEW" : (sprintEnabled ? "Sprint: ON" : "Sprint: OFF"),
                 rightX + 7, rightY + 34, 0xFFB8C8D8, false);
 
-        // Keystrokes and mouse buttons, anchored to the bottom-left.
-        int keyX = 8;
-        int keyY = height - 98;
-        drawKey(graphics, keyX + 26, keyY, 24, 22, "W", 0x88303B4B);
-        drawKey(graphics, keyX, keyY + 24, 24, 22, "A", 0x88303B4B);
-        drawKey(graphics, keyX + 26, keyY + 24, 24, 22, "S", 0x88303B4B);
-        drawKey(graphics, keyX + 52, keyY + 24, 24, 22, "D", 0x88303B4B);
-        drawKey(graphics, keyX, keyY + 48, 37, 22, "LMB", 0x88303B4B);
-        drawKey(graphics, keyX + 39, keyY + 48, 37, 22, "RMB", 0x88303B4B);
-        graphics.drawString(client.font, leftCps + " CPS", keyX, keyY + 74, 0xFFDDEBFA, false);
-        graphics.drawString(client.font, rightCps + " CPS", keyX + 42, keyY + 74, 0xFFDDEBFA, false);
+        if (isModuleEnabled(0)) {
+            drawWidget(graphics, 8, 8, "FPS", client.getFps() + " FPS");
+        }
+        if (isModuleEnabled(2)) {
+            int ping = -1;
+            if (client.player != null && client.getConnection() != null) {
+                var info = client.getConnection().getPlayerInfo(client.player.getUUID());
+                if (info != null) ping = info.getLatency();
+            }
+            drawWidget(graphics, width - 82, 8, "PING", ping < 0 ? "-- ms" : ping + " ms");
+        }
 
-        // Small utility tabs in the lower-left corner.
+        if (isModuleEnabled(5) && client.player != null) {
+            int potionY = 34;
+            int shown = 0;
+            for (MobEffectInstance effect : client.player.getActiveEffects()) {
+                if (shown++ >= 5) break;
+                String name = effect.getEffect().value().getDisplayName().getString();
+                int seconds = Math.max(0, effect.getDuration() / 20);
+                drawWidget(graphics, 8, potionY, name, seconds + "s");
+                potionY += 25;
+            }
+        }
+
+        if (isModuleEnabled(3)) {
+            int keyX = 8;
+            int keyY = height - 98;
+            long window = client.getWindow().handle();
+            drawKey(graphics, keyX + 26, keyY, 24, 22, "W", isDown(window, GLFW.GLFW_KEY_W));
+            drawKey(graphics, keyX, keyY + 24, 24, 22, "A", isDown(window, GLFW.GLFW_KEY_A));
+            drawKey(graphics, keyX + 26, keyY + 24, 24, 22, "S", isDown(window, GLFW.GLFW_KEY_S));
+            drawKey(graphics, keyX + 52, keyY + 24, 24, 22, "D", isDown(window, GLFW.GLFW_KEY_D));
+            drawKey(graphics, keyX, keyY + 48, 37, 22, "LMB",
+                    GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS);
+            drawKey(graphics, keyX + 39, keyY + 48, 37, 22, "RMB",
+                    GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS);
+        }
+
+        if (isModuleEnabled(1)) {
+            int cpsY = height - (isModuleEnabled(3) ? 17 : 28);
+            graphics.drawString(client.font, "L " + leftCps + " CPS", 8, cpsY, 0xFFDDEBFA, false);
+            graphics.drawString(client.font, "R " + rightCps + " CPS", 74, cpsY, 0xFFDDEBFA, false);
+        }
+
+        if (isModuleEnabled(4) && client.player != null) {
+            int armorX = width - 100;
+            int armorY = height - 26;
+            for (int i = 3; i >= 0; i--) {
+                ItemStack armor = client.player.getInventory().armor.get(i);
+                if (!armor.isEmpty()) graphics.renderItem(armor, armorX + (3 - i) * 20, armorY);
+            }
+        }
+
+        if (isModuleEnabled(6) && client.player != null) {
+            int totems = client.player.getInventory().countItem(Items.TOTEM_OF_UNDYING);
+            drawWidget(graphics, width - 82, height - 52, "TOTEMS", String.valueOf(totems));
+        }
+
         graphics.fill(8, height - 25, 30, height - 4, 0x990A111B);
         graphics.fill(33, height - 25, 55, height - 4, 0x990A111B);
         graphics.drawCenteredString(client.font, "?", 19, height - 20, 0xFFEAF7FF);
         graphics.drawCenteredString(client.font, "O", 44, height - 20, 0xFFEAF7FF);
+    }
+
+    private static boolean isDown(long window, int key) {
+        return GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
+    }
+
+    private static void drawWidget(GuiGraphics graphics, int x, int y, String title, String value) {
+        Minecraft client = Minecraft.getInstance();
+        int w = Math.max(72, Math.max(client.font.width(title), client.font.width(value)) + 14);
+        graphics.fill(x, y, x + w, y + 22, 0x990A111B);
+        graphics.fill(x, y, x + 2, y + 22, 0xFF55D8FF);
+        graphics.drawString(client.font, title, x + 7, y + 3, 0xFF55D8FF, false);
+        graphics.drawString(client.font, value, x + 7, y + 12, 0xFFFFFFFF, false);
     }
 
     private static void fillPanel(GuiGraphics graphics, int x, int y, int w, int h) {
@@ -120,7 +190,8 @@ public final class FrostClient implements ClientModInitializer {
         graphics.drawCenteredString(Minecraft.getInstance().font, label, x + w / 2, y + 7, 0xFFEAF7FF);
     }
 
-    private static void drawKey(GuiGraphics graphics, int x, int y, int w, int h, String label, int background) {
+    private static void drawKey(GuiGraphics graphics, int x, int y, int w, int h, String label, boolean pressed) {
+        int background = pressed ? 0xCC277A98 : 0x88303B4B;
         graphics.fill(x, y, x + w, y + h, background);
         graphics.fill(x, y, x + w, y + 1, 0x667F91A5);
         graphics.fill(x, y + h - 1, x + w, y + h, 0x667F91A5);
