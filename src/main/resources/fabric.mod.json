@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "frostclient",
+  "version": "${version}",
+  "name": "Frost Client",
+  "description": "An all-in-one icy-themed client-side utility mod for Minecraft.",
+  "authors": ["Frost Client Team"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["com.frostclient.client.FrostClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
