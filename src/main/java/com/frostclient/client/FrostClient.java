@@ -16,7 +16,7 @@ import org.lwjgl.glfw.GLFW;
 
 public final class FrostClient implements ClientModInitializer {
     private static final String MOD_ID = "frostclient";
-    private static final boolean[] MODULES = {true, true, true, true, true, true, true};
+    private static final boolean[] MODULES = {true, true, true, true, true, true, true, true};
     static boolean hudEnabled = true;
     static boolean sprintEnabled = false;
     static boolean zoomEnabled = false;
@@ -152,6 +152,12 @@ public final class FrostClient implements ClientModInitializer {
         if (isModuleEnabled(6) && client.player != null) {
             int totems = client.player.getInventory().countItem(Items.TOTEM_OF_UNDYING);
             drawWidget(graphics, width - 82, height - 52, "TOTEMS", String.valueOf(totems));
+        }
+
+        if (isModuleEnabled(7) && client.player != null) {
+            var position = client.player.blockPosition();
+            String coordinates = "X " + position.getX() + "  Y " + position.getY() + "  Z " + position.getZ();
+            drawWidget(graphics, width / 2 - 78, height - 30, "COORDINATES", coordinates);
         }
 
         graphics.fill(8, height - 25, 30, height - 4, 0x990A111B);
