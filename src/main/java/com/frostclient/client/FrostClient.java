@@ -9,6 +9,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.resources.Identifier;
@@ -149,7 +150,13 @@ public final class FrostClient implements ClientModInitializer {
             int armorX = width - 100;
             int armorY = height - 26;
             for (int i = 3; i >= 0; i--) {
-                ItemStack armor = client.player.getInventory().armor.get(i);
+                EquipmentSlot slot = switch (i) {
+                    case 3 -> EquipmentSlot.HEAD;
+                    case 2 -> EquipmentSlot.CHEST;
+                    case 1 -> EquipmentSlot.LEGS;
+                    default -> EquipmentSlot.FEET;
+                };
+                ItemStack armor = client.player.getItemBySlot(slot);
                 if (!armor.isEmpty()) graphics.renderItem(armor, armorX + (3 - i) * 20, armorY);
             }
         }
