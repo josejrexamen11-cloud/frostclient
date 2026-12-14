@@ -7,7 +7,13 @@
   "authors": ["Frost Client Team"],
   "license": "MIT",
   "environment": "client",
-  "entrypoints": { "client": ["com.frostclient.client.FrostClient"] },
+  "entrypoints": {
+    "client": ["com.frostclient.client.FrostClient"],
+    "modmenu": ["com.frostclient.client.FrostModMenu"]
+  },
+  "suggests": {
+    "modmenu": "*"
+  },
   "depends": {
     "fabricloader": ">=0.18.1",
     "minecraft": "~1.21.11",
