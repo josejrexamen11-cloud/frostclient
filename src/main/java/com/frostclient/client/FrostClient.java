@@ -67,7 +67,7 @@ public final class FrostClient implements ClientModInitializer {
                 (graphics, tickCounter) -> renderHud(graphics));
     }
 
-    static boolean isModuleEnabled(int index) {
+    public static boolean isModuleEnabled(int index) {
         return index >= 0 && index < MODULES.length && MODULES[index];
     }
 
