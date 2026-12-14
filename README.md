@@ -2,19 +2,27 @@
 
 A Fabric client-side mod for Minecraft 1.21.11.
 
-## Features
-- Frost-themed FPS/CPS HUD
-- **Edit HUD:** open the Mods screen and select Frost Client, or assign the Edit Frost HUD key in Options → Controls. Drag the preview panel to reposition it.
-- Toggleable HUD (H)
-- Toggle sprint (assign a key in Options → Controls)
-- Zoom toggle (C)
+## HUD modules
+- FPS counter
+- CPS counter (left and right click)
+- Server ping
+- Keystrokes (WASD, LMB, RMB)
+- Armor HUD
+- Active potion effects and durations
+- Totem inventory counter
+- Player coordinates (X, Y, Z)
 
-## Mod Menu
-Install Mod Menu 17.0.1 for Minecraft 1.21.11 to access Frost Client's settings screen from the Mods list. Mod Menu is optional; Frost Client can run without it.
+Modules can be toggled from the in-game module menu with **Right Shift**. Edit the HUD using the Edit Frost HUD keybind. The Mods integration requires optional Mod Menu 17.0.1 for Minecraft 1.21.11.
+
+## Controls
+- H: Toggle HUD
+- C: Zoom
+- Right Shift: Open module toggles
+- Edit Frost HUD: Assign a key in Options → Controls
 
 ## Build
-Requires Java 21 and Gradle 9.2.1. Run `gradle build`; the mod JAR is created in `build/libs/`.
+Requires Java 21 and Gradle. Run `gradle build`; the JAR is created in `build/libs/`.
 
-GitHub Actions builds the mod and uploads the JAR as an Actions artifact on pushes, pull requests, and manual workflow runs.
+GitHub Actions builds the project on every push and uploads the resulting JAR as the **frost-client-1.21.11** artifact.
 
-This is an early client foundation; more PvP and performance features can be added in future versions.
+This is an early client foundation. Build status and compatibility should be verified before use in a live game.
