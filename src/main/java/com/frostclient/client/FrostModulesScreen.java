@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 public final class FrostModulesScreen extends Screen {
     private static final String[] MODULES = {
             "FPS Counter", "CPS Counter", "Ping", "Keystrokes",
-            "Armor HUD", "Potion Effects", "Totem Counter", "Coordinates"
+            "Armor HUD", "Potion Effects", "Totem Counter", "Coordinates", "Stretch Screen"
     };
 
     public FrostModulesScreen() {
