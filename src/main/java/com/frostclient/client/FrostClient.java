@@ -29,6 +29,7 @@ public final class FrostClient implements ClientModInitializer {
     private static KeyMapping toggleZoom;
     private static KeyMapping editHud;
     private static KeyMapping openModules;
+    private static KeyMapping freeLookKey;
     private static long lastLeftClick;
     private static long lastRightClick;
     private static int leftCps;
@@ -44,6 +45,7 @@ public final class FrostClient implements ClientModInitializer {
         toggleZoom = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.zoom", GLFW.GLFW_KEY_C, category));
         editHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.edit_hud", GLFW.GLFW_KEY_RIGHT_SHIFT, category));
         openModules = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.modules", GLFW.GLFW_KEY_UNKNOWN, category));
+        freeLookKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.freelook", GLFW.GLFW_KEY_LEFT_ALT, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleHud.consumeClick()) hudEnabled = !hudEnabled;
@@ -51,6 +53,7 @@ public final class FrostClient implements ClientModInitializer {
             while (toggleZoom.consumeClick()) zoomEnabled = !zoomEnabled;
             while (editHud.consumeClick()) client.setScreen(new FrostHudScreen());
             while (openModules.consumeClick()) client.setScreen(new FrostModulesScreen());
+            FrostFreeLook.tick(client, freeLookKey.isDown());
             if (client.player != null && sprintEnabled && client.options.keyUp.isDown()) {
                 client.player.setSprinting(true);
             }
@@ -217,13 +220,13 @@ public final class FrostClient implements ClientModInitializer {
     private static void renderHud(GuiGraphics graphics) {
         Minecraft client = Minecraft.getInstance();
         if (!hudEnabled || client.options.hideGui || client.player == null) return;
-        graphics.pose().pushPose();
+        graphics.pose().pushMatrix();
         float centerX = client.getWindow().getGuiScaledWidth() / 2.0F;
         float centerY = client.getWindow().getGuiScaledHeight() / 2.0F;
-        graphics.pose().translate(centerX, centerY, 0);
-        graphics.pose().scale(hudScale, hudScale, 1.0F);
-        graphics.pose().translate(-centerX, -centerY, 0);
+        graphics.pose().translate(centerX, centerY);
+        graphics.pose().scale(hudScale, hudScale);
+        graphics.pose().translate(-centerX, -centerY);
         drawHud(graphics, false);
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
     }
 }
