@@ -13,13 +13,16 @@ import org.lwjgl.glfw.GLFW;
 
 public final class FrostClient implements ClientModInitializer {
     private static final String MOD_ID = "frostclient";
-    private static boolean hudEnabled = true;
-    private static boolean sprintEnabled = false;
-    private static boolean zoomEnabled = false;
+    static boolean hudEnabled = true;
+    static boolean sprintEnabled = false;
+    static boolean zoomEnabled = false;
+    static int hudX = 8;
+    static int hudY = 8;
     private static KeyMapping.Category CATEGORY;
     private static KeyMapping toggleHud;
     private static KeyMapping toggleSprint;
     private static KeyMapping toggleZoom;
+    private static KeyMapping editHud;
     private static long lastLeftClick;
     private static long lastRightClick;
     private static int leftCps;
@@ -33,20 +36,38 @@ public final class FrostClient implements ClientModInitializer {
         toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.toggle_hud", GLFW.GLFW_KEY_H, CATEGORY));
         toggleSprint = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.toggle_sprint", GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
         toggleZoom = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.zoom", GLFW.GLFW_KEY_C, CATEGORY));
+        editHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.edit_hud", GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleHud.consumeClick()) hudEnabled = !hudEnabled;
             while (toggleSprint.consumeClick()) sprintEnabled = !sprintEnabled;
             while (toggleZoom.consumeClick()) zoomEnabled = !zoomEnabled;
-            if (client.player != null) {
-                if (sprintEnabled && client.player.forwardSpeed > 0.0F) client.player.setSprinting(true);
-                if (zoomEnabled) client.options.fov().set(30);
+            while (editHud.consumeClick()) client.setScreen(new FrostHudScreen());
+            if (client.player != null && sprintEnabled && client.player.forwardSpeed > 0.0F) {
+                client.player.setSprinting(true);
             }
-            if (!zoomEnabled) client.options.fov().set(70);
+            if (client.player != null && zoomEnabled) client.options.fov().set(30);
+            else client.options.fov().set(70);
             updateClicks(client);
         });
 
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "overlay"), (graphics, tickCounter) -> renderHud(graphics));
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+                Identifier.fromNamespaceAndPath(MOD_ID, "overlay"),
+                (graphics, tickCounter) -> renderHud(graphics));
+    }
+
+    static void drawHud(GuiGraphics graphics, boolean preview) {
+        Minecraft client = Minecraft.getInstance();
+        int x = hudX;
+        int y = hudY;
+        graphics.fill(x - 4, y - 4, x + 126, y + 62, 0xB8101726);
+        graphics.fill(x - 4, y - 4, x + 126, y - 2, 0xFF55CFFF);
+        graphics.drawString(client.font, "FROST CLIENT", x, y, 0xFF79D9FF, false);
+        graphics.drawString(client.font, "FPS: " + (client.getFps()), x, y + 13, 0xFFFFFFFF, false);
+        graphics.drawString(client.font, "CPS: " + leftCps + " | " + rightCps, x, y + 25, 0xFFFFFFFF, false);
+        graphics.drawString(client.font, "Sprint: " + (sprintEnabled ? "ON" : "OFF"), x, y + 37,
+                sprintEnabled ? 0xFF70E6A2 : 0xFFB8C4D8, false);
+        graphics.drawString(client.font, preview ? "DRAG TO MOVE" : "H HUD | C Zoom", x, y + 49, 0xFF9DB4CC, false);
     }
 
     private static void updateClicks(Minecraft client) {
@@ -66,13 +87,6 @@ public final class FrostClient implements ClientModInitializer {
     private static void renderHud(GuiGraphics graphics) {
         Minecraft client = Minecraft.getInstance();
         if (!hudEnabled || client.options.hideGui || client.player == null) return;
-        int x = 8, y = 8;
-        graphics.fill(x - 4, y - 4, x + 126, y + 62, 0xB8101726);
-        graphics.fill(x - 4, y - 4, x + 126, y - 2, 0xFF55CFFF);
-        graphics.drawString(client.font, "FROST CLIENT", x, y, 0xFF79D9FF, false);
-        graphics.drawString(client.font, "FPS: " + client.getFps(), x, y + 13, 0xFFFFFFFF, false);
-        graphics.drawString(client.font, "CPS: " + leftCps + " | " + rightCps, x, y + 25, 0xFFFFFFFF, false);
-        graphics.drawString(client.font, "Sprint: " + (sprintEnabled ? "ON" : "OFF"), x, y + 37, sprintEnabled ? 0xFF70E6A2 : 0xFFB8C4D8, false);
-        graphics.drawString(client.font, "H HUD  |  C Zoom", x, y + 49, 0xFF9DB4CC, false);
+        drawHud(graphics, false);
     }
 }
