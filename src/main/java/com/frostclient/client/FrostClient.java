@@ -58,16 +58,73 @@ public final class FrostClient implements ClientModInitializer {
 
     static void drawHud(GuiGraphics graphics, boolean preview) {
         Minecraft client = Minecraft.getInstance();
-        int x = hudX;
-        int y = hudY;
-        graphics.fill(x - 4, y - 4, x + 126, y + 62, 0xB8101726);
-        graphics.fill(x - 4, y - 4, x + 126, y - 2, 0xFF55CFFF);
-        graphics.drawString(client.font, "FROST CLIENT", x, y, 0xFF79D9FF, false);
-        graphics.drawString(client.font, "FPS: " + (client.getFps()), x, y + 13, 0xFFFFFFFF, false);
-        graphics.drawString(client.font, "CPS: " + leftCps + " | " + rightCps, x, y + 25, 0xFFFFFFFF, false);
-        graphics.drawString(client.font, "Sprint: " + (sprintEnabled ? "ON" : "OFF"), x, y + 37,
-                sprintEnabled ? 0xFF70E6A2 : 0xFFB8C4D8, false);
-        graphics.drawString(client.font, preview ? "DRAG TO MOVE" : "H HUD | C Zoom", x, y + 49, 0xFF9DB4CC, false);
+        int width = client.getWindow().getGuiScaledWidth();
+        int height = client.getWindow().getGuiScaledHeight();
+
+        // Center module panel: deliberately text-only, with no client logo.
+        int panelW = 164;
+        int panelH = 92;
+        int panelX = (width - panelW) / 2;
+        int panelY = (height - panelH) / 2 - 10;
+        fillPanel(graphics, panelX, panelY, panelW, panelH);
+        graphics.drawCenteredString(client.font, "FROST CLIENT", width / 2, panelY + 12, 0xFFEAF7FF);
+        drawButton(graphics, panelX + 10, panelY + 52, 24, 22, "H");
+        drawButton(graphics, panelX + 39, panelY + 52, 86, 22, "MODS");
+        drawButton(graphics, panelX + 130, panelY + 52, 24, 22, "C");
+
+        // Compact right-side player panel.
+        int rightW = 104;
+        int rightX = width - rightW - 4;
+        int rightY = height / 2 - 28;
+        graphics.fill(rightX, rightY, rightX + rightW, rightY + 52, 0x990A111B);
+        graphics.fill(rightX, rightY, rightX + 2, rightY + 52, 0xFF55D8FF);
+        graphics.drawString(client.font, "Frost Client", rightX + 7, rightY + 5, 0xFF55D8FF, false);
+        String playerName = client.player == null ? "Player" : client.player.getName().getString();
+        graphics.drawString(client.font, playerName, rightX + 7, rightY + 20, 0xFFFFFFFF, false);
+        graphics.drawString(client.font, preview ? "HUD PREVIEW" : (sprintEnabled ? "Sprint: ON" : "Sprint: OFF"),
+                rightX + 7, rightY + 34, 0xFFB8C8D8, false);
+
+        // Keystrokes and mouse buttons, anchored to the bottom-left.
+        int keyX = 8;
+        int keyY = height - 98;
+        drawKey(graphics, keyX + 26, keyY, 24, 22, "W", 0x88303B4B);
+        drawKey(graphics, keyX, keyY + 24, 24, 22, "A", 0x88303B4B);
+        drawKey(graphics, keyX + 26, keyY + 24, 24, 22, "S", 0x88303B4B);
+        drawKey(graphics, keyX + 52, keyY + 24, 24, 22, "D", 0x88303B4B);
+        drawKey(graphics, keyX, keyY + 48, 37, 22, "LMB", 0x88303B4B);
+        drawKey(graphics, keyX + 39, keyY + 48, 37, 22, "RMB", 0x88303B4B);
+        graphics.drawString(client.font, leftCps + " CPS", keyX, keyY + 74, 0xFFDDEBFA, false);
+        graphics.drawString(client.font, rightCps + " CPS", keyX + 42, keyY + 74, 0xFFDDEBFA, false);
+
+        // Small utility tabs in the lower-left corner.
+        graphics.fill(8, height - 25, 30, height - 4, 0x990A111B);
+        graphics.fill(33, height - 25, 55, height - 4, 0x990A111B);
+        graphics.drawCenteredString(client.font, "?", 19, height - 20, 0xFFEAF7FF);
+        graphics.drawCenteredString(client.font, "O", 44, height - 20, 0xFFEAF7FF);
+    }
+
+    private static void fillPanel(GuiGraphics graphics, int x, int y, int w, int h) {
+        graphics.fill(x, y, x + w, y + h, 0x55202A3A);
+        graphics.fill(x, y, x + w, y + 1, 0xAA8D7BFF);
+        graphics.fill(x, y + h - 1, x + w, y + h, 0xAA8D7BFF);
+        graphics.fill(x, y, x + 1, y + h, 0xAA8D7BFF);
+        graphics.fill(x + w - 1, y, x + w, y + h, 0xAA8D7BFF);
+    }
+
+    private static void drawButton(GuiGraphics graphics, int x, int y, int w, int h, String label) {
+        graphics.fill(x, y, x + w, y + h, 0x88303B4B);
+        graphics.fill(x, y, x + w, y + 1, 0xAA7E91A8);
+        graphics.fill(x, y + h - 1, x + w, y + h, 0xAA7E91A8);
+        graphics.fill(x, y, x + 1, y + h, 0xAA7E91A8);
+        graphics.fill(x + w - 1, y, x + w, y + h, 0xAA7E91A8);
+        graphics.drawCenteredString(Minecraft.getInstance().font, label, x + w / 2, y + 7, 0xFFEAF7FF);
+    }
+
+    private static void drawKey(GuiGraphics graphics, int x, int y, int w, int h, String label, int background) {
+        graphics.fill(x, y, x + w, y + h, background);
+        graphics.fill(x, y, x + w, y + 1, 0x667F91A5);
+        graphics.fill(x, y + h - 1, x + w, y + h, 0x667F91A5);
+        graphics.drawCenteredString(Minecraft.getInstance().font, label, x + w / 2, y + 7, 0xFFFFFFFF);
     }
 
     private static void updateClicks(Minecraft client) {
