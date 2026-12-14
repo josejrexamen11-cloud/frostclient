@@ -2,6 +2,7 @@ package com.frostclient.client;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public final class FrostHudScreen extends Screen {
@@ -30,7 +31,10 @@ public final class FrostHudScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (button == 0 && mouseX >= FrostClient.hudX - 4 && mouseX <= FrostClient.hudX + 126
                 && mouseY >= FrostClient.hudY - 4 && mouseY <= FrostClient.hudY + 62) {
             dragging = true;
@@ -38,23 +42,27 @@ public final class FrostHudScreen extends Screen {
             dragOffsetY = (int) mouseY - FrostClient.hudY;
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (dragging && button == 0) {
             FrostClient.hudX = Math.max(4, Math.min(this.width - 130, (int) mouseX - dragOffsetX));
             FrostClient.hudY = Math.max(4, Math.min(this.height - 66, (int) mouseY - dragOffsetY));
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
+        int button = event.button();
         if (button == 0) dragging = false;
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
     @Override
