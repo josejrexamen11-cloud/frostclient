@@ -29,7 +29,6 @@ public final class FrostClient implements ClientModInitializer {
     private static KeyMapping toggleZoom;
     private static KeyMapping editHud;
     private static KeyMapping openModules;
-    private static KeyMapping freeLookKey;
     private static long lastLeftClick;
     private static long lastRightClick;
     private static int leftCps;
@@ -45,7 +44,6 @@ public final class FrostClient implements ClientModInitializer {
         toggleZoom = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.zoom", GLFW.GLFW_KEY_C, category));
         editHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.edit_hud", GLFW.GLFW_KEY_RIGHT_SHIFT, category));
         openModules = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.modules", GLFW.GLFW_KEY_UNKNOWN, category));
-        freeLookKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.freelook", GLFW.GLFW_KEY_LEFT_ALT, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleHud.consumeClick()) hudEnabled = !hudEnabled;
@@ -53,7 +51,6 @@ public final class FrostClient implements ClientModInitializer {
             while (toggleZoom.consumeClick()) zoomEnabled = !zoomEnabled;
             while (editHud.consumeClick()) client.setScreen(new FrostHudScreen());
             while (openModules.consumeClick()) client.setScreen(new FrostModulesScreen());
-            FrostFreeLook.tick(client, freeLookKey.isDown());
             if (client.player != null && sprintEnabled && client.options.keyUp.isDown()) {
                 client.player.setSprinting(true);
             }
