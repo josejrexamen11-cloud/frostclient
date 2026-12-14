@@ -17,12 +17,12 @@ public final class FrostHudScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         // Keep the live Minecraft world visible. This is a small in-game overlay,
         // not a full-screen menu.
-        graphics.pose().pushPose();
+        graphics.pose().pushMatrix();
         float cx = this.width / 2.0F;
         float cy = this.height / 2.0F;
-        graphics.pose().translate(cx, cy, 0);
-        graphics.pose().scale(FrostClient.hudScale, FrostClient.hudScale, 1.0F);
-        graphics.pose().translate(-cx, -cy, 0);
+        graphics.pose().translate(cx, cy);
+        graphics.pose().scale(FrostClient.hudScale, FrostClient.hudScale);
+        graphics.pose().translate(-cx, -cy);
 
         int x = panelLeft();
         int y = panelTop();
@@ -38,7 +38,7 @@ public final class FrostHudScreen extends Screen {
         drawButton(graphics, x - 40, y + 112, 34, 34, "↗", mouseX, mouseY);
         drawButton(graphics, x + 8, y + 112, 118, 34, "MODS", mouseX, mouseY);
         drawButton(graphics, x + 132, y + 112, 34, 34, "✦", mouseX, mouseY);
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
 
         graphics.drawCenteredString(this.font, "HUD SIZE  " + Math.round(FrostClient.hudScale * 100) + "%",
                 this.width / 2, this.height / 2 + 105, 0xFFEAF7FF);
