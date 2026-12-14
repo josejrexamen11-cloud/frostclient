@@ -23,6 +23,7 @@ public final class FrostClient implements ClientModInitializer {
     static boolean zoomEnabled = false;
     static int hudX = 8;
     static int hudY = 8;
+    static float hudScale = 1.0F;
     private static KeyMapping toggleHud;
     private static KeyMapping toggleSprint;
     private static KeyMapping toggleZoom;
@@ -41,8 +42,8 @@ public final class FrostClient implements ClientModInitializer {
         toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.toggle_hud", GLFW.GLFW_KEY_H, category));
         toggleSprint = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.toggle_sprint", GLFW.GLFW_KEY_UNKNOWN, category));
         toggleZoom = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.zoom", GLFW.GLFW_KEY_C, category));
-        editHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.edit_hud", GLFW.GLFW_KEY_UNKNOWN, category));
-        openModules = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.modules", GLFW.GLFW_KEY_RIGHT_SHIFT, category));
+        editHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.edit_hud", GLFW.GLFW_KEY_RIGHT_SHIFT, category));
+        openModules = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.frostclient.modules", GLFW.GLFW_KEY_UNKNOWN, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleHud.consumeClick()) hudEnabled = !hudEnabled;
@@ -216,6 +217,13 @@ public final class FrostClient implements ClientModInitializer {
     private static void renderHud(GuiGraphics graphics) {
         Minecraft client = Minecraft.getInstance();
         if (!hudEnabled || client.options.hideGui || client.player == null) return;
+        graphics.pose().pushPose();
+        float centerX = client.getWindow().getGuiScaledWidth() / 2.0F;
+        float centerY = client.getWindow().getGuiScaledHeight() / 2.0F;
+        graphics.pose().translate(centerX, centerY, 0);
+        graphics.pose().scale(hudScale, hudScale, 1.0F);
+        graphics.pose().translate(-centerX, -centerY, 0);
         drawHud(graphics, false);
+        graphics.pose().popPose();
     }
 }
