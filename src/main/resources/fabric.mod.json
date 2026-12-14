@@ -11,6 +11,7 @@
     "client": ["com.frostclient.client.FrostClient"],
     "modmenu": ["com.frostclient.client.FrostModMenu"]
   },
+  "mixins": ["frostclient.mixins.json"],
   "suggests": {
     "modmenu": "*"
   },
