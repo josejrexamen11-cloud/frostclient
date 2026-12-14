@@ -76,47 +76,33 @@ public final class FrostClient implements ClientModInitializer {
         int width = client.getWindow().getGuiScaledWidth();
         int height = client.getWindow().getGuiScaledHeight();
 
-        // Compact, logo-free center panel inspired by the supplied reference.
-        int panelW = 246;
-        int panelH = 174;
-        int panelX = (width - panelW) / 2;
-        int panelY = (height - panelH) / 2 - 8;
-        graphics.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0x33202A25);
-        graphics.fill(panelX, panelY, panelX + panelW, panelY + 2, 0xAA8D7BFF);
-        graphics.fill(panelX, panelY + panelH - 2, panelX + panelW, panelY + panelH, 0xAA8D7BFF);
-        graphics.fill(panelX, panelY, panelX + 2, panelY + panelH, 0xAA8D7BFF);
-        graphics.fill(panelX + panelW - 2, panelY, panelX + panelW, panelY + panelH, 0xAA8D7BFF);
+        // The center client panel is shown only in the HUD editor preview.
+        if (preview) {
+            int panelW = 246;
+            int panelH = 174;
+            int panelX = (width - panelW) / 2;
+            int panelY = (height - panelH) / 2 - 8;
+            fillPanel(graphics, panelX, panelY, panelW, panelH);
+            int buttonY = panelY + 112;
+            drawButton(graphics, panelX - 40, buttonY, 34, 34, "↗");
+            drawButton(graphics, panelX + 8, buttonY, 118, 34, "MODS");
+            drawButton(graphics, panelX + 132, buttonY, 34, 34, "✦");
+        }
 
-        int buttonY = panelY + 112;
-        drawButton(graphics, panelX - 40, buttonY, 34, 34, "↗");
-        drawButton(graphics, panelX + 8, buttonY, 118, 34, "MODS");
-        drawButton(graphics, panelX + 132, buttonY, 34, 34, "✦");
-
-        // Compact right-edge player list, without a client logo.
-        int boardW = 100;
-        int boardX = width - boardW;
-        int boardY = height / 2 - 26;
-        graphics.fill(boardX, boardY, width, boardY + 57, 0x99070D12);
-        graphics.drawString(client.font, "Frost", boardX + 3, boardY + 3, 0xFF55D8FF, false);
-        graphics.drawString(client.font, "Client", boardX + 34, boardY + 3, 0xFFFFFFFF, false);
-        String playerName = client.player == null ? "Player" : client.player.getName().getString();
-        graphics.drawString(client.font, playerName, boardX + 3, boardY + 19, 0xFFFFFFFF, false);
         int ping = -1;
         if (client.player != null && client.getConnection() != null) {
             var info = client.getConnection().getPlayerInfo(client.player.getUUID());
             if (info != null) ping = info.getLatency();
         }
-        graphics.drawString(client.font, ping < 0 ? "-- ms" : ping + " ms",
-                boardX + 3, boardY + 34, 0xFFFF7777, false);
 
         if (isModuleEnabled(0)) {
             drawWidget(graphics, 8, 8, "FPS", client.getFps() + " FPS");
         }
         if (isModuleEnabled(2)) {
-            drawWidget(graphics, width - 82, 8, "PING", ping < 0 ? "-- ms" : ping + " ms");
+            drawWidget(graphics, 8, 34, "PING", ping < 0 ? "-- ms" : ping + " ms");
         }
         if (isModuleEnabled(5) && client.player != null) {
-            int potionY = 34;
+            int potionY = 86;
             int shown = 0;
             for (MobEffectInstance effect : client.player.getActiveEffects()) {
                 if (shown++ >= 5) break;
@@ -129,7 +115,7 @@ public final class FrostClient implements ClientModInitializer {
 
         if (isModuleEnabled(3)) {
             int keyX = 8;
-            int keyY = height - 96;
+            int keyY = height - 210;
             long window = client.getWindow().handle();
             drawKey(graphics, keyX + 28, keyY, 24, 22, "W", isDown(window, GLFW.GLFW_KEY_W));
             drawKey(graphics, keyX, keyY + 24, 24, 22, "A", isDown(window, GLFW.GLFW_KEY_A));
@@ -142,9 +128,7 @@ public final class FrostClient implements ClientModInitializer {
         }
 
         if (isModuleEnabled(1)) {
-            int cpsY = height - 15;
-            graphics.drawString(client.font, "L " + leftCps + " CPS", 8, cpsY, 0xFFDDEBFA, false);
-            graphics.drawString(client.font, "R " + rightCps + " CPS", 74, cpsY, 0xFFDDEBFA, false);
+            drawWidget(graphics, 8, 60, "CPS", "L " + leftCps + "  R " + rightCps);
         }
         if (isModuleEnabled(4) && client.player != null) {
             int armorX = width - 100;
@@ -162,17 +146,19 @@ public final class FrostClient implements ClientModInitializer {
         }
         if (isModuleEnabled(6) && client.player != null) {
             int totems = client.player.getInventory().countItem(Items.TOTEM_OF_UNDYING);
-            drawWidget(graphics, width - 82, height - 52, "TOTEMS", String.valueOf(totems));
+            drawWidget(graphics, width - 88, height - 80, "TOTEMS", String.valueOf(totems));
         }
         if (isModuleEnabled(7) && client.player != null) {
             var position = client.player.blockPosition();
             String coordinates = "X " + position.getX() + "  Y " + position.getY() + "  Z " + position.getZ();
-            drawWidget(graphics, width / 2 - 78, height - 30, "COORDINATES", coordinates);
+            drawWidget(graphics, width - 174, height - 52, "COORDINATES", coordinates);
         }
 
-        // Small utility controls at the lower-left, matching the reference layout.
-        drawButton(graphics, 2, height - 29, 32, 27, "?");
-        drawButton(graphics, 38, height - 29, 32, 27, "◉");
+        // Utility controls are editor-only, not drawn over normal gameplay.
+        if (preview) {
+            drawButton(graphics, 2, height - 29, 32, 27, "?");
+            drawButton(graphics, 38, height - 29, 32, 27, "◉");
+        }
     }
 
     private static boolean isDown(long window, int key) {
