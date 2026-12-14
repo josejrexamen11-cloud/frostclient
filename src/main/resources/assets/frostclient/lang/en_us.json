@@ -3,5 +3,6 @@
   "key.frostclient.toggle_hud": "Toggle Frost HUD",
   "key.frostclient.toggle_sprint": "Toggle Sprint",
   "key.frostclient.zoom": "Zoom",
-  "key.frostclient.edit_hud": "Edit Frost HUD"
+  "key.frostclient.edit_hud": "Edit Frost HUD",
+  "key.frostclient.modules": "Open Frost Modules"
 }
