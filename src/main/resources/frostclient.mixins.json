@@ -6,7 +6,8 @@
   "mixins": [],
   "client": [
     "FrostCameraMixin",
-    "FrostMouseMixin"
+    "FrostMouseMixin",
+    "FrostStretchScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
