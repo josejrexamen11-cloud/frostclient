@@ -3,7 +3,7 @@ package com.frostclient.client;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -49,7 +49,7 @@ public final class FrostClient implements ClientModInitializer {
             while (toggleZoom.consumeClick()) zoomEnabled = !zoomEnabled;
             while (editHud.consumeClick()) client.setScreen(new FrostHudScreen());
             while (openModules.consumeClick()) client.setScreen(new FrostModulesScreen());
-            if (client.player != null && sprintEnabled && client.player.forwardSpeed > 0.0F) {
+            if (client.player != null && sprintEnabled && client.options.keyUp.isDown()) {
                 client.player.setSprinting(true);
             }
             if (client.player != null && zoomEnabled) client.options.fov().set(30);
@@ -144,7 +144,7 @@ public final class FrostClient implements ClientModInitializer {
             int armorX = width - 100;
             int armorY = height - 26;
             for (int i = 3; i >= 0; i--) {
-                ItemStack armor = client.player.getInventory().armor.get(i);
+                ItemStack armor = client.player.getInventory().getArmor(i);
                 if (!armor.isEmpty()) graphics.renderItem(armor, armorX + (3 - i) * 20, armorY);
             }
         }
