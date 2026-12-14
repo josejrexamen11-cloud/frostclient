@@ -17,7 +17,7 @@ import org.lwjgl.glfw.GLFW;
 
 public final class FrostClient implements ClientModInitializer {
     private static final String MOD_ID = "frostclient";
-    private static final boolean[] MODULES = {true, true, true, true, true, true, true, true};
+    private static final boolean[] MODULES = {true, true, true, true, true, true, true, true, false};
     static boolean hudEnabled = true;
     static boolean sprintEnabled = false;
     static boolean zoomEnabled = false;
