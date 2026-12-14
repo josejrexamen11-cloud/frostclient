@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 public final class FrostModulesScreen extends Screen {
     private static final String[] MODULES = {
             "FPS Counter", "CPS Counter", "Ping", "Keystrokes",
-            "Armor HUD", "Potion Effects", "Totem Counter"
+            "Armor HUD", "Potion Effects", "Totem Counter", "Coordinates"
     };
 
     public FrostModulesScreen() {
@@ -21,7 +21,7 @@ public final class FrostModulesScreen extends Screen {
         graphics.drawCenteredString(font, "Click a module to enable or disable it", width / 2, 42, 0xFFD8E6F5);
 
         int x = width / 2 - 105;
-        int y = height / 2 - 78;
+        int y = height / 2 - 90;
         for (int i = 0; i < MODULES.length; i++) {
             int rowY = y + i * 23;
             boolean enabled = FrostClient.isModuleEnabled(i);
@@ -39,7 +39,7 @@ public final class FrostModulesScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
             int x = width / 2 - 105;
-            int y = height / 2 - 78;
+            int y = height / 2 - 90;
             for (int i = 0; i < MODULES.length; i++) {
                 int rowY = y + i * 23;
                 if (mouseX >= x && mouseX <= x + 210 && mouseY >= rowY && mouseY <= rowY + 19) {
