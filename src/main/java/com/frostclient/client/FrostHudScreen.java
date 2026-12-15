@@ -139,7 +139,10 @@ public final class FrostHudScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (resizing && button == 0) {
             float change = (float) ((mouseX - lastMouseX + mouseY - lastMouseY) / 180.0);
             FrostClient.hudScale = Math.max(0.5F, Math.min(2.0F, FrostClient.hudScale + change));
@@ -154,7 +157,7 @@ public final class FrostHudScreen extends Screen {
             lastMouseY = mouseY;
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
