@@ -11,6 +11,7 @@ public final class FrostHudScreen extends Screen {
     };
     private int selected = 0;
     private boolean dragging = false;
+    private boolean resizing = false;
     private double lastMouseX;
     private double lastMouseY;
 
@@ -49,12 +50,10 @@ public final class FrostHudScreen extends Screen {
         g.fill(sideX + 9, controlY, width - 9, controlY + 1, 0xFF39465A);
         g.drawString(font, "SELECTED", sideX + 12, controlY + 12, 0xFF9EACC0, false);
         g.drawString(font, NAMES[selected], sideX + 12, controlY + 27, 0xFFFFFFFF, false);
-        g.drawString(font, "HUD SCALE", sideX + 12, controlY + 48, 0xFF9EACC0, false);
+        g.drawString(font, "SIZE", sideX + 12, controlY + 48, 0xFF9EACC0, false);
         g.drawString(font, Math.round(FrostClient.hudScale * 100) + "%", sideX + 12, controlY + 62, 0xFFFFFFFF, false);
-        button(g, sideX + 12, controlY + 83, 58, 22, "−", mouseX, mouseY);
-        button(g, sideX + 78, controlY + 83, 58, 22, "+", mouseX, mouseY);
-        g.drawString(font, "Drag an element", sideX + 12, height - 48, 0xFFB8C4D8, false);
-        g.drawString(font, "to move it", sideX + 12, height - 35, 0xFFB8C4D8, false);
+        g.drawString(font, "Drag corner to resize", sideX + 12, height - 48, 0xFFB8C4D8, false);
+        g.drawString(font, "Drag body to move", sideX + 12, height - 35, 0xFFB8C4D8, false);
 
         // Draw the actual HUD modules in their live positions.
         FrostClient.drawHud(g, true);
@@ -69,6 +68,11 @@ public final class FrostHudScreen extends Screen {
         int w = b[2] + 6;
         int h = b[3] + 6;
         outline(g, x, y, w, h, 0xFFB9A8FF);
+        // Lunar-style resize grip at the selected element's bottom-right corner.
+        g.fill(x + w - 7, y + h - 7, x + w + 2, y + h + 2, 0xFFB9A8FF);
+        g.fill(x + w - 5, y + h - 5, x + w, y + h, 0xFF25213A);
+        g.fill(x + w - 2, y + h - 5, x + w, y + h - 2, 0xFFB9A8FF);
+        g.fill(x + w - 5, y + h - 2, x + w - 2, y + h, 0xFFB9A8FF);
         g.fill(x, y - 12, x + font.width(NAMES[selected]) + 10, y, 0xFF8D7BFF);
         g.drawString(font, NAMES[selected], x + 5, y - 10, 0xFFFFFFFF, false);
     }
@@ -84,13 +88,6 @@ public final class FrostHudScreen extends Screen {
             case 6 -> new int[]{width - 88, height - 80, 82, 22};
             default -> new int[]{width - 174, height - 52, 170, 22};
         };
-    }
-
-    private void button(GuiGraphics g, int x, int y, int w, int h, String label, int mx, int my) {
-        boolean hover = mx >= x && mx <= x + w && my >= y && my <= y + h;
-        g.fill(x, y, x + w, y + h, hover ? 0xFF46536B : 0xFF273344);
-        outline(g, x, y, w, h, 0xFF65748B);
-        g.drawCenteredString(font, label, x + w / 2, y + 7, 0xFFFFFFFF);
     }
 
     private void outline(GuiGraphics g, int x, int y, int w, int h, int color) {
@@ -114,13 +111,16 @@ public final class FrostHudScreen extends Screen {
                 return true;
             }
         }
-        int controlY = 290;
-        if (mx >= sideX + 12 && mx <= sideX + 70 && my >= controlY + 83 && my <= controlY + 105) {
-            FrostClient.hudScale = Math.max(0.5F, FrostClient.hudScale - 0.1F);
-            return true;
-        }
-        if (mx >= sideX + 78 && mx <= sideX + 136 && my >= controlY + 83 && my <= controlY + 105) {
-            FrostClient.hudScale = Math.min(2.0F, FrostClient.hudScale + 0.1F);
+        int[] selectedBounds = bounds(selected);
+        int sx = selectedBounds[0] + FrostClient.hudOffsetX[selected] - 3;
+        int sy = selectedBounds[1] + FrostClient.hudOffsetY[selected] - 3;
+        int sw = selectedBounds[2] + 6;
+        int sh = selectedBounds[3] + 6;
+        if (mx >= sx + sw - 9 && mx <= sx + sw + 3 && my >= sy + sh - 9 && my <= sy + sh + 3) {
+            resizing = true;
+            dragging = false;
+            lastMouseX = mx;
+            lastMouseY = my;
             return true;
         }
         for (int i = 0; i < NAMES.length; i++) {
@@ -140,6 +140,13 @@ public final class FrostHudScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (resizing && button == 0) {
+            float change = (float) ((mouseX - lastMouseX + mouseY - lastMouseY) / 180.0);
+            FrostClient.hudScale = Math.max(0.5F, Math.min(2.0F, FrostClient.hudScale + change));
+            lastMouseX = mouseX;
+            lastMouseY = mouseY;
+            return true;
+        }
         if (dragging && button == 0) {
             FrostClient.hudOffsetX[selected] += (int) Math.round(mouseX - lastMouseX);
             FrostClient.hudOffsetY[selected] += (int) Math.round(mouseY - lastMouseY);
@@ -153,6 +160,7 @@ public final class FrostHudScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         dragging = false;
+        resizing = false;
         return super.mouseReleased(event);
     }
 
