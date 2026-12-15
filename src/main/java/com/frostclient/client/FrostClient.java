@@ -24,6 +24,8 @@ public final class FrostClient implements ClientModInitializer {
     static int hudX = 8;
     static int hudY = 8;
     static float hudScale = 1.0F;
+    static final int[] hudOffsetX = new int[9];
+    static final int[] hudOffsetY = new int[9];
     private static KeyMapping toggleHud;
     private static KeyMapping toggleSprint;
     private static KeyMapping toggleZoom;
@@ -77,19 +79,6 @@ public final class FrostClient implements ClientModInitializer {
         int width = client.getWindow().getGuiScaledWidth();
         int height = client.getWindow().getGuiScaledHeight();
 
-        // The center client panel is shown only in the HUD editor preview.
-        if (preview) {
-            int panelW = 246;
-            int panelH = 174;
-            int panelX = (width - panelW) / 2;
-            int panelY = (height - panelH) / 2 - 8;
-            fillPanel(graphics, panelX, panelY, panelW, panelH);
-            int buttonY = panelY + 112;
-            drawButton(graphics, panelX - 40, buttonY, 34, 34, "↗");
-            drawButton(graphics, panelX + 8, buttonY, 118, 34, "MODS");
-            drawButton(graphics, panelX + 132, buttonY, 34, 34, "✦");
-        }
-
         int ping = -1;
         if (client.player != null && client.getConnection() != null) {
             var info = client.getConnection().getPlayerInfo(client.player.getUUID());
@@ -97,19 +86,19 @@ public final class FrostClient implements ClientModInitializer {
         }
 
         if (isModuleEnabled(0)) {
-            drawWidget(graphics, 8, 8, "FPS", client.getFps() + " FPS");
+            drawWidget(graphics, 8 + hudOffsetX[0], 8 + hudOffsetY[0], "FPS", client.getFps() + " FPS");
         }
         if (isModuleEnabled(2)) {
-            drawWidget(graphics, 8, 34, "PING", ping < 0 ? "-- ms" : ping + " ms");
+            drawWidget(graphics, 8 + hudOffsetX[2], 34 + hudOffsetY[2], "PING", ping < 0 ? "-- ms" : ping + " ms");
         }
         if (isModuleEnabled(5) && client.player != null) {
-            int potionY = 86;
+            int potionY = 86 + hudOffsetY[5];
             int shown = 0;
             for (MobEffectInstance effect : client.player.getActiveEffects()) {
                 if (shown++ >= 5) break;
                 String name = effect.getEffect().value().getDisplayName().getString();
                 int seconds = Math.max(0, effect.getDuration() / 20);
-                drawWidget(graphics, 8, potionY, name, seconds + "s");
+                drawWidget(graphics, 8 + hudOffsetX[5], potionY, name, seconds + "s");
                 potionY += 25;
             }
         }
@@ -129,7 +118,7 @@ public final class FrostClient implements ClientModInitializer {
         }
 
         if (isModuleEnabled(1)) {
-            drawWidget(graphics, 8, 60, "CPS", "L " + leftCps + "  R " + rightCps);
+            drawWidget(graphics, 8 + hudOffsetX[1], 60 + hudOffsetY[1], "CPS", "L " + leftCps + "  R " + rightCps);
         }
         if (isModuleEnabled(4) && client.player != null) {
             int armorX = width - 100;
@@ -147,19 +136,14 @@ public final class FrostClient implements ClientModInitializer {
         }
         if (isModuleEnabled(6) && client.player != null) {
             int totems = client.player.getInventory().countItem(Items.TOTEM_OF_UNDYING);
-            drawWidget(graphics, width - 88, height - 80, "TOTEMS", String.valueOf(totems));
+            drawWidget(graphics, width - 88 + hudOffsetX[6], height - 80 + hudOffsetY[6], "TOTEMS", String.valueOf(totems));
         }
         if (isModuleEnabled(7) && client.player != null) {
             var position = client.player.blockPosition();
             String coordinates = "X " + position.getX() + "  Y " + position.getY() + "  Z " + position.getZ();
-            drawWidget(graphics, width - 174, height - 52, "COORDINATES", coordinates);
+            drawWidget(graphics, width - 174 + hudOffsetX[7], height - 52 + hudOffsetY[7], "COORDINATES", coordinates);
         }
 
-        // Utility controls are editor-only, not drawn over normal gameplay.
-        if (preview) {
-            drawButton(graphics, 2, height - 29, 32, 27, "?");
-            drawButton(graphics, 38, height - 29, 32, 27, "◉");
-        }
     }
 
     private static boolean isDown(long window, int key) {
