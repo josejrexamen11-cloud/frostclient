@@ -46,6 +46,17 @@ public final class FrostHudScreen extends Screen {
                     active ? 0xFF75E2A5 : 0xFF8792A2, false);
         }
 
+        // Stretch Screen is a render option, not a movable HUD widget.
+        int stretchY = 69 + NAMES.length * 25;
+        boolean stretchOn = FrostClient.isModuleEnabled(8);
+        boolean stretchHover = mouseX >= sideX + 9 && mouseX <= width - 9
+                && mouseY >= stretchY && mouseY <= stretchY + 21;
+        g.fill(sideX + 9, stretchY, width - 9, stretchY + 21,
+                stretchHover ? 0xFF263244 : 0xAA1A2533);
+        g.drawString(font, "STRETCH SCREEN", sideX + 16, stretchY + 7, 0xFFE8EDF7, false);
+        g.drawString(font, stretchOn ? "ON" : "OFF", width - 35, stretchY + 7,
+                stretchOn ? 0xFF75E2A5 : 0xFF8792A2, false);
+
         int controlY = 290;
         g.fill(sideX + 9, controlY, width - 9, controlY + 1, 0xFF39465A);
         g.drawString(font, "SELECTED", sideX + 12, controlY + 12, 0xFF9EACC0, false);
@@ -103,13 +114,18 @@ public final class FrostHudScreen extends Screen {
         double mx = event.x();
         double my = event.y();
         int sideX = width - 166;
-        if (mx >= sideX + 9 && my >= 69 && my <= 69 + NAMES.length * 25) {
+        if (mx >= sideX + 9 && my >= 69 && my < 69 + NAMES.length * 25) {
             int index = (int) ((my - 69) / 25);
             if (index >= 0 && index < NAMES.length) {
                 selected = index;
                 FrostClient.toggleModule(index);
                 return true;
             }
+        }
+        int stretchY = 69 + NAMES.length * 25;
+        if (mx >= sideX + 9 && mx <= width - 9 && my >= stretchY && my <= stretchY + 21) {
+            FrostClient.toggleModule(8);
+            return true;
         }
         int[] selectedBounds = bounds(selected);
         int sx = selectedBounds[0] + FrostClient.hudOffsetX[selected] - 3;
